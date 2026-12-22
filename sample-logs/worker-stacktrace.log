@@ -1,0 +1,2 @@
+2026-12-21 08:04:01 ERROR worker-payments Traceback (most recent call last): File "/app/worker/jobs.py", line 142, in process_payment -> KeyError: 'totals' for order_id=88412
+2026-12-21 08:04:05 ERROR worker-payments Traceback (most recent call last): File "/app/worker/jobs.py", line 142, in process_payment -> KeyError: 'totals' for order_id=88499

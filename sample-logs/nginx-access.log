@@ -1,0 +1,5 @@
+203.0.113.10 - - [21/Dec/2026:08:01:12 +0800] "GET /health HTTP/1.1" 200 15 "-" "kube-probe/1.30"
+203.0.113.11 - - [21/Dec/2026:08:01:18 +0800] "GET /api/v1/catalog HTTP/1.1" 200 4210 "-" "Mozilla/5.0"
+203.0.113.15 - - [21/Dec/2026:08:02:01 +0800] "POST /api/v1/checkout HTTP/1.1" 502 552 "-" "Mozilla/5.0" upstream="http://10.0.0.12:8080/checkout"
+203.0.113.16 - - [21/Dec/2026:08:02:04 +0800] "POST /api/v1/checkout HTTP/1.1" 502 552 "-" "Mozilla/5.0" upstream="http://10.0.0.12:8080/checkout"
+203.0.113.19 - - [21/Dec/2026:08:02:19 +0800] "GET /api/v1/reports/monthly HTTP/1.1" 504 167 "-" "Mozilla/5.0" upstream="http://10.0.0.15:8080/reports"
