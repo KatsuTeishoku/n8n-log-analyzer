@@ -1,0 +1,149 @@
+# Project 9: n8n Log Analyzer (v1.0.0)
+# Runs alongside Project 1's self-hosted n8n (default) OR completely standalone (--profile standalone).
+# Default attach mode:   docker compose up -d
+# Standalone n8n mode:   docker compose --profile standalone up -d
+name: n8n-log-analyzer
+
+services:
+  log-postgres:
+    image: postgres:16-alpine
+    container_name: log-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LOG_DB:-loganalyzer}
+      POSTGRES_USER: ${LOG_DB_USER:-logadmin}
+      POSTGRES_PASSWORD: ${LOG_DB_PASSWORD:?set LOG_DB_PASSWORD in .env}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?set GRAFANA_DB_PASSWORD in .env}
+      TZ: Asia/Manila
+    volumes:
+      - log_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [log_net]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LOG_DB_USER:-logadmin} -d ${LOG_DB:-loganalyzer}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    mem_limit: 512m
+
+  log-mock-hub:
+    # Local stand-in & incident hub:
+    #  - Incident & alert inbox UI (http://127.0.0.1:8099/)
+    #  - Mock GitHub Issues / Slack / Telegram receivers with fault-injection (/fault)
+    #  - Deterministic local AI log-summary endpoint (/ai/summarize) for LLM_MODE=mock
+    #  - Synthetic log generator (/generate) and mounted /logs/*.log incremental reader (/logs/*)
+    image: python:3.12-slim
+    container_name: log-mock-hub
+    restart: unless-stopped
+    command: ["python", "-u", "/app/mock_hub.py"]
+    environment:
+      MOCK_PORT: "8099"
+      LOGS_DIR: "/logs"
+      TZ: Asia/Manila
+    volumes:
+      - ./mock:/app:ro
+      - ./sample-logs:/logs:ro
+      - log_mockdata:/data
+    ports:
+      - "127.0.0.1:${MOCK_HOST_PORT:-8099}:8099"
+    networks: [log_net]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8099/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 128m
+
+  log-grafana:
+    image: grafana/grafana-oss:13.0.2
+    container_name: log-grafana
+    restart: unless-stopped
+    depends_on:
+      log-postgres:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: ${GRAFANA_ANONYMOUS:-true}
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/n8n-log-analyzer.json
+      LOG_DB: ${LOG_DB:-loganalyzer}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      TZ: Asia/Manila
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - log_grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-3001}:3000"
+    networks: [log_net]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    mem_limit: 384m
+
+  log-n8n:
+    # Optional standalone n8n for Windows 11 users who do not run Project 1.
+    # Start with: docker compose --profile standalone up -d
+    profiles: ["standalone"]
+    image: n8nio/n8n:latest
+    container_name: log-n8n
+    restart: unless-stopped
+    depends_on:
+      log-postgres:
+        condition: service_healthy
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:${STANDALONE_N8N_PORT:-5679}/
+      N8N_EDITOR_BASE_URL: http://localhost:${STANDALONE_N8N_PORT:-5679}/
+      N8N_ENCRYPTION_KEY: ${STANDALONE_N8N_ENCRYPTION_KEY:?set STANDALONE_N8N_ENCRYPTION_KEY in .env}
+      GENERIC_TIMEZONE: Asia/Manila
+      TZ: Asia/Manila
+      N8N_RUNNERS_ENABLED: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - log_n8n_data:/home/node/.n8n
+      - ./sample-logs:/logs:ro
+    ports:
+      - "127.0.0.1:${STANDALONE_N8N_PORT:-5679}:5678"
+    networks: [log_net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    mem_limit: 768m
+
+networks:
+  log_net:
+    name: n8n-log-analyzer_net
+    driver: bridge
+
+volumes:
+  log_pgdata:
+  log_mockdata:
+  log_grafana:
+  log_n8n_data:
