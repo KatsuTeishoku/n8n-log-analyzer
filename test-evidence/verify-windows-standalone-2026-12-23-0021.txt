@@ -1,0 +1,18 @@
+=== Project 9: n8n Log Analyzer — Live Verification ===
+  [PASS] container log-postgres healthy
+  [PASS] container log-mock-hub healthy
+  [PASS] container log-grafana healthy
+  [PASS] container log-n8n healthy
+  [PASS] mock-hub /health (127.0.0.1:8099)
+  [PASS] grafana /api/health (127.0.0.1:3001)
+  [PASS] n8n /healthz (http://127.0.0.1:5679)
+  [PASS] webhook rejects missing X-Log-Key (HTTP 403 == 403)
+  Ingest response: {"result":{"ok":true,"db_ms":7.5,"errors":3,"opened":3,"deduped":0,"batch_id":"b-1797956496468","ingested":4,"escalated":0,"burst_capped":0,"redacted_events":1,"trigger_fingerprints":["60fdeaf0c0a9265c77453f73822516c2","7ef858b2f7e84a80b6afa05b4efcb614","f7b6edc28ca83627a783cf2aa8ae49c3"]}}
+  [PASS] ingest accepted 4 mixed lines
+  [PASS] zero leaked PII in log_events (leaks=0)
+  [PASS] AI incident opened in Postgres (incidents=3)
+  [PASS] Outbox deliveries succeeded (delivered=9)
+  [PASS] file scanner ingested sample-logs on first run
+  [PASS] file scanner checkpointing read 0 duplicate lines on 2nd run
+  [PASS] grafana_ro denied SELECT on analyzer_config
+=== Verification Summary: PASS=15 FAIL=0 ===

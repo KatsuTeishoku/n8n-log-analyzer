@@ -3,6 +3,9 @@
 All notable changes and defects discovered & fixed during live verification are documented in this file.
 
 ## [1.0.0] - 2026-12-21
+### Verified on Windows 11 (2026-12-23)
+- `verify.sh` passed 15/15 against the standalone stack (n8n 3.5.8, Docker Desktop, mock mode): `test-evidence/verify-windows-standalone-2026-12-23-0021.txt`.
+- `verify.ps1` was not run on this PC because PowerShell 7 is not installed.
 
 ### Added
 - Docker Compose stack (`log-postgres`, `log-mock-hub`, `log-grafana`, and optional `--profile standalone` `log-n8n`) bound strictly to `127.0.0.1` (`3001`, `8099`, `5679`) with zero exposed Postgres host port.
