@@ -1,0 +1,1 @@
+PSScriptAnalyzer: 0 findings across all 8 scripts/windows/*.ps1

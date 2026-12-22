@@ -1,0 +1,13 @@
+=== Project 9: n8n Log Analyzer -- PowerShell 7 Verification ===
+  [PASS] container log-postgres healthy
+  [PASS] container log-mock-hub healthy
+  [PASS] container log-grafana healthy
+  [PASS] container n8n healthy
+  [PASS] mock-hub /health (127.0.0.1:8099)
+  [PASS] grafana /api/health (127.0.0.1:3001)
+  [PASS] n8n /healthz (https://localhost:8443)
+  [PASS] webhook rejects missing X-Log-Key (HTTP 403)
+  [PASS] authenticated ingest + PII redaction
+  [PASS] zero leaked PII in log_events
+  [PASS] AI incidents & outbox deliveries present in Postgres
+=== PowerShell Verification Summary: PASS=11 FAIL=0 ===

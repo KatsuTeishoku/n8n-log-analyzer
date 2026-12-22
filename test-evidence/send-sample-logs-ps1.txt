@@ -1,0 +1,2 @@
+Ingest response: {"result":{"ok":true,"db_ms":2.26,"errors":3,"opened":2,"deduped":1,"batch_id":"b-1797817964044","ingested":3,"escalated":0,"burst_capped":0,"redacted_events":1,"trigger_fingerprints":["5d41729a9ccd6499b2382e3be794f30c","b1c36435ac274638fe80503a33e4fb52"]}}
+Triggered AI incident summarizer.
