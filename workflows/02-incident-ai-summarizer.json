@@ -1,0 +1,222 @@
+{
+  "id": "lasummarizer0001",
+  "name": "LA - 02 Incident AI Summarizer & Router",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "la02-0000-4000-8000-000000000001",
+      "name": "Every 5 s",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000002",
+      "name": "POST /webhook/log-summarize",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "log-summarize",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "la020000-0000-4000-8000-000000000002",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lahdrcred0000001",
+          "name": "Log Analyzer API Key (Project 9)"
+        }
+      }
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000003",
+      "name": "Claim Pending Error Groups",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM loganalyzer.claim_pending_groups(10)",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000004",
+      "name": "AI Summarize & Validate JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        320
+      ],
+      "parameters": {
+        "jsCode": "\nconst b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst groups = $input.all().map((it) => it.json).filter((g) => g && g.fingerprint);\nif (groups.length === 0) return [{ json: { noop: true, payload_b64: '__noop__' } }];\n\nconst summarizeOne = async (g) => {\n  const t0 = Date.now();\n  const mode = (g.llm_mode || 'mock').toLowerCase();\n  let parsed = null, valid = false, provider = mode;\n\n  const prompt = 'Analyze this grouped production error and reply ONLY with JSON keys {title, summary, root_cause, suggested_fix, severity, confidence}: ' +\n    JSON.stringify({ service: g.service, format: g.log_format, severity: g.severity, occurrences: g.occurrence_count, sample: g.sample_message, samples: g.sample_lines });\n\n  try {\n    if (mode === 'ollama') {\n      const resp = await this.helpers.httpRequest({\n        method: 'POST',\n        url: (g.ollama_url || 'http://host.docker.internal:11434').replace(/\\/$/, '') + '/api/generate',\n        body: { model: g.ollama_model || 'llama3.2:3b', prompt, stream: false, format: 'json' },\n        json: true,\n        timeout: 25000,\n      });\n      parsed = typeof resp.response === 'string' ? JSON.parse(resp.response) : resp;\n      provider = 'ollama:' + (g.ollama_model || 'llama3.2:3b');\n    } else if (mode === 'gemini' && g.gemini_api_key) {\n      const resp = await this.helpers.httpRequest({\n        method: 'POST',\n        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(g.gemini_api_key),\n        body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } },\n        json: true,\n        timeout: 20000,\n      });\n      const txt = resp?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n      parsed = JSON.parse(txt);\n      provider = 'gemini-2.0-flash';\n    } else {\n      parsed = await this.helpers.httpRequest({\n        method: 'POST',\n        url: (g.mock_hub_url || 'http://log-mock-hub:8099').replace(/\\/$/, '') + '/ai/summarize',\n        body: {\n          service: g.service,\n          log_format: g.log_format,\n          severity: g.severity,\n          sample_message: g.sample_message,\n          normalized_message: g.normalized_message,\n          occurrence_count: g.occurrence_count,\n          sample_lines: g.sample_lines,\n        },\n        json: true,\n        timeout: 5000,\n      });\n      provider = 'mock';\n    }\n    if (parsed && parsed.title && parsed.summary && parsed.root_cause && parsed.suggested_fix) {\n      valid = true;\n    }\n  } catch (e) {\n    parsed = null;\n    valid = false;\n  }\n\n  const latency = Math.max(1, Date.now() - t0);\n  const safe = valid ? parsed : {\n    title: '[' + g.service + '] Recurring ' + g.severity + ' (' + g.occurrence_count + 'x)',\n    summary: 'Fallback summary (LLM unavailable or invalid JSON): ' + String(g.sample_message || '').slice(0, 160),\n    root_cause: 'Inspect grouped error fingerprint ' + g.fingerprint + ' in Postgres/Grafana.',\n    suggested_fix: 'Review recent deploys and redacted log samples for service ' + g.service + '.',\n    severity: g.severity || 'ERROR',\n    confidence: 0.50,\n  };\n\n  const doc = {\n    fingerprint: g.fingerprint,\n    title: String(safe.title).slice(0, 140),\n    service: g.service,\n    severity: String(safe.severity || g.severity || 'ERROR').toUpperCase(),\n    occurrence_count: g.occurrence_count,\n    ai_summary: String(safe.summary),\n    ai_root_cause: String(safe.root_cause),\n    ai_suggested_fix: String(safe.suggested_fix),\n    ai_confidence: Number(safe.confidence) || 0.85,\n    llm_provider: provider,\n    llm_latency_ms: latency,\n    ai_json_valid: valid,\n    is_escalation: g.summary_reason === 'escalated',\n  };\n  return { json: { ...doc, payload_b64: b64(JSON.stringify(doc)) } };\n};\n\nreturn await Promise.all(groups.map(summarizeOne));\n"
+      }
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000005",
+      "name": "Record Incident & Enqueue Outbox",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        780,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM loganalyzer.record_incident_b64($1)",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000006",
+      "name": "Deliver Per-Channel (GitHub/Slack/Telegram)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        320
+      ],
+      "parameters": {
+        "jsCode": "\nconst b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst rows = $input.all().map((it) => it.json).filter((r) => r && r.outbox_id);\nif (rows.length === 0) return [{ json: { noop: true, payload_b64: '__noop__' } }];\n\nconst deliverOne = async (row) => {\n  const target = row.target || {};\n  const payload = row.payload || {};\n  const url = target.url;\n  const headers = { 'Content-Type': 'application/json' };\n  if (target.auth_header) headers['Authorization'] = target.auth_header;\n\n  let body = payload;\n  if (row.channel === 'github' && url && url.includes('api.github.com')) {\n    body = {\n      title: payload.title || ('Incident #' + row.incident_id),\n      body: '**Severity:** ' + payload.severity + '\\n**Service:** ' + payload.service + '\\n**Summary:** ' + payload.ai_summary + '\\n**Root Cause:** ' + payload.ai_root_cause + '\\n**Suggested Fix:** ' + payload.ai_suggested_fix,\n      labels: ['log-analyzer', String(payload.severity || 'error').toLowerCase()],\n    };\n  } else if (row.channel === 'slack') {\n    body = {\n      ...payload,\n      text: '[' + payload.severity + '] ' + payload.title + ' \u2014 ' + payload.ai_summary,\n    };\n  } else if (row.channel === 'telegram') {\n    body = {\n      ...payload,\n      chat_id: target.chat_id || 'mock-chat',\n      text: '[' + payload.severity + '] ' + payload.title + '\\nRoot cause: ' + payload.ai_root_cause + '\\nFix: ' + payload.ai_suggested_fix,\n    };\n  }\n\n  let ok = false, err = '', ext_ref = '';\n  for (const delay of [0, 1000]) {\n    if (delay) await sleep(delay);\n    try {\n      const resp = await this.helpers.httpRequest({ method: 'POST', url, headers, body, json: true, timeout: 4000 });\n      ok = true;\n      if (resp && (resp.ref || resp.html_url || resp.number)) {\n        ext_ref = resp.ref || (resp.number ? ('GH-#' + resp.number) : String(resp.html_url));\n      }\n      break;\n    } catch (e) {\n      err = String((e && e.message) || e).slice(0, 300);\n    }\n  }\n  const out = { outbox_id: row.outbox_id, incident_id: row.incident_id, channel: row.channel, ok, error: err, ext_ref };\n  return { json: { ...out, payload_b64: b64(JSON.stringify(out)) } };\n};\n\nreturn await Promise.all(rows.map(deliverOne));\n"
+      }
+    },
+    {
+      "id": "la02-0000-4000-8000-000000000007",
+      "name": "Mark Outbox Delivery Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1300,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT loganalyzer.mark_outbox_b64($1) AS status",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Every 5 s": {
+      "main": [
+        [
+          {
+            "node": "Claim Pending Error Groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /webhook/log-summarize": {
+      "main": [
+        [
+          {
+            "node": "Claim Pending Error Groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Pending Error Groups": {
+      "main": [
+        [
+          {
+            "node": "AI Summarize & Validate JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Summarize & Validate JSON": {
+      "main": [
+        [
+          {
+            "node": "Record Incident & Enqueue Outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Incident & Enqueue Outbox": {
+      "main": [
+        [
+          {
+            "node": "Deliver Per-Channel (GitHub/Slack/Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver Per-Channel (GitHub/Slack/Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Mark Outbox Delivery Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

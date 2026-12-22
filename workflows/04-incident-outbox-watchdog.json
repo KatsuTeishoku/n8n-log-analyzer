@@ -1,0 +1,163 @@
+{
+  "id": "lawatchdog000001",
+  "name": "LA - 04 Incident Outbox Watchdog",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "la04-0000-4000-8000-000000000001",
+      "name": "Every 15 s",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "la04-0000-4000-8000-000000000002",
+      "name": "POST /webhook/log-watchdog",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "log-watchdog",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "la040000-0000-4000-8000-000000000002",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lahdrcred0000001",
+          "name": "Log Analyzer API Key (Project 9)"
+        }
+      }
+    },
+    {
+      "id": "la04-0000-4000-8000-000000000003",
+      "name": "Claim Due Outbox Items",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM loganalyzer.claim_due_outbox(30)",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "la04-0000-4000-8000-000000000004",
+      "name": "Retry Failed Deliveries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        320
+      ],
+      "parameters": {
+        "jsCode": "\nconst b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst rows = $input.all().map((it) => it.json).filter((r) => r && r.outbox_id);\nif (rows.length === 0) return [{ json: { noop: true, payload_b64: '__noop__' } }];\n\nconst deliverOne = async (row) => {\n  const target = row.target || {};\n  const payload = row.payload || {};\n  const url = target.url;\n  const headers = { 'Content-Type': 'application/json' };\n  if (target.auth_header) headers['Authorization'] = target.auth_header;\n\n  let body = payload;\n  if (row.channel === 'github' && url && url.includes('api.github.com')) {\n    body = {\n      title: payload.title || ('Incident #' + row.incident_id),\n      body: '**Severity:** ' + payload.severity + '\\n**Service:** ' + payload.service + '\\n**Summary:** ' + payload.ai_summary + '\\n**Root Cause:** ' + payload.ai_root_cause + '\\n**Suggested Fix:** ' + payload.ai_suggested_fix,\n      labels: ['log-analyzer', String(payload.severity || 'error').toLowerCase()],\n    };\n  } else if (row.channel === 'slack') {\n    body = {\n      ...payload,\n      text: '[' + payload.severity + '] ' + payload.title + ' \u2014 ' + payload.ai_summary,\n    };\n  } else if (row.channel === 'telegram') {\n    body = {\n      ...payload,\n      chat_id: target.chat_id || 'mock-chat',\n      text: '[' + payload.severity + '] ' + payload.title + '\\nRoot cause: ' + payload.ai_root_cause + '\\nFix: ' + payload.ai_suggested_fix,\n    };\n  }\n\n  let ok = false, err = '', ext_ref = '';\n  for (const delay of [0, 1000]) {\n    if (delay) await sleep(delay);\n    try {\n      const resp = await this.helpers.httpRequest({ method: 'POST', url, headers, body, json: true, timeout: 4000 });\n      ok = true;\n      if (resp && (resp.ref || resp.html_url || resp.number)) {\n        ext_ref = resp.ref || (resp.number ? ('GH-#' + resp.number) : String(resp.html_url));\n      }\n      break;\n    } catch (e) {\n      err = String((e && e.message) || e).slice(0, 300);\n    }\n  }\n  const out = { outbox_id: row.outbox_id, incident_id: row.incident_id, channel: row.channel, ok, error: err, ext_ref };\n  return { json: { ...out, payload_b64: b64(JSON.stringify(out)) } };\n};\n\nreturn await Promise.all(rows.map(deliverOne));\n"
+      }
+    },
+    {
+      "id": "la04-0000-4000-8000-000000000005",
+      "name": "Update Outbox Status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        820,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT loganalyzer.mark_outbox_b64($1) AS status",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Every 15 s": {
+      "main": [
+        [
+          {
+            "node": "Claim Due Outbox Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /webhook/log-watchdog": {
+      "main": [
+        [
+          {
+            "node": "Claim Due Outbox Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Due Outbox Items": {
+      "main": [
+        [
+          {
+            "node": "Retry Failed Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Failed Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Update Outbox Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

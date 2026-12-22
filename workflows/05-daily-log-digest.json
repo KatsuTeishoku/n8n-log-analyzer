@@ -1,0 +1,128 @@
+{
+  "id": "ladigest00000001",
+  "name": "LA - 05 Daily Log Digest (08:00 PHT)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "la05-0000-4000-8000-000000000001",
+      "name": "Daily 08:00 PHT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "la05-0000-4000-8000-000000000002",
+      "name": "POST /webhook/log-digest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "log-digest",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "la050000-0000-4000-8000-000000000002",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lahdrcred0000001",
+          "name": "Log Analyzer API Key (Project 9)"
+        }
+      }
+    },
+    {
+      "id": "la05-0000-4000-8000-000000000003",
+      "name": "Build 24h Digest",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT loganalyzer.build_daily_digest() AS digest",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "lapgcred00000001",
+          "name": "Log Analyzer DB (Project 9)"
+        }
+      }
+    },
+    {
+      "id": "la05-0000-4000-8000-000000000004",
+      "name": "Send Daily Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        320
+      ],
+      "parameters": {
+        "jsCode": "\nconst d = $input.first().json.digest || {};\nconst top = (d.top_groups || []).map((g, i) => (i + 1) + '. [' + g.severity + '] ' + g.service + ' (' + g.hits + 'x): ' + g.sample).join('\\n');\nconst text = 'Daily Log Analyzer Digest (24h)\\nLogs: ' + d.total_logs + ' | Errors: ' + d.total_errors + ' | Groups: ' + d.active_groups + ' | Open Incidents: ' + d.open_incidents + ' | Redacted: ' + d.redacted_events + (top ? '\\nTop Fingerprints:\\n' + top : '');\nconst sent = {};\nfor (const [ch, t] of [['slack', d.slack_target], ['telegram', d.telegram_target]]) {\n  if (t && t.url) {\n    try {\n      await this.helpers.httpRequest({ method: 'POST', url: t.url, body: { title: 'Daily Log Digest', text, chat_id: t.chat_id || 'mock-chat' }, json: true, timeout: 4000 });\n      sent[ch] = 'ok';\n    } catch (e) { sent[ch] = 'err: ' + String(e.message || e).slice(0, 80); }\n  }\n}\nreturn [{ json: { ok: true, digest: d, sent } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Daily 08:00 PHT": {
+      "main": [
+        [
+          {
+            "node": "Build 24h Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /webhook/log-digest": {
+      "main": [
+        [
+          {
+            "node": "Build 24h Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build 24h Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
