@@ -1,0 +1,13 @@
+Security Checklist: 12/12 PASS
+  [PASS] Localhost-only port bindings: 3 published ports all bound to 127.0.0.1
+  [PASS] Postgres exposes no host port: log-postgres reachable only on internal Docker bridge
+  [PASS] .env file permissions (0o600): mode=0o600
+  [PASS] .env gitignored: .env matched by .gitignore
+  [PASS] Container hardening (no-new-privileges): 4/4 services set no-new-privileges:true
+  [PASS] log-mock-hub read_only rootfs: read_only: true with tmpfs /tmp
+  [PASS] n8n blocks $env in workflows: enabled in compose + Project 1
+  [PASS] Webhook requires X-Log-Key (HTTP 403): unauthenticated POST returned HTTP 403
+  [PASS] grafana_ro denied analyzer_config: least-privilege role verified
+  [PASS] grafana_ro reads v_kpi_summary: total_logs=252
+  [PASS] Zero live secrets in workflows/*.json: hits=0
+  [PASS] Zero unredacted PII in Postgres: leaks=0

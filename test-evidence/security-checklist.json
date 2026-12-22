@@ -1,0 +1,66 @@
+{
+  "passed": 12,
+  "total": 12,
+  "checks": [
+    {
+      "name": "Localhost-only port bindings",
+      "pass": true,
+      "detail": "3 published ports all bound to 127.0.0.1"
+    },
+    {
+      "name": "Postgres exposes no host port",
+      "pass": true,
+      "detail": "log-postgres reachable only on internal Docker bridge"
+    },
+    {
+      "name": ".env file permissions (0o600)",
+      "pass": true,
+      "detail": "mode=0o600"
+    },
+    {
+      "name": ".env gitignored",
+      "pass": true,
+      "detail": ".env matched by .gitignore"
+    },
+    {
+      "name": "Container hardening (no-new-privileges)",
+      "pass": true,
+      "detail": "4/4 services set no-new-privileges:true"
+    },
+    {
+      "name": "log-mock-hub read_only rootfs",
+      "pass": true,
+      "detail": "read_only: true with tmpfs /tmp"
+    },
+    {
+      "name": "n8n blocks $env in workflows",
+      "pass": true,
+      "detail": "enabled in compose + Project 1"
+    },
+    {
+      "name": "Webhook requires X-Log-Key (HTTP 403)",
+      "pass": true,
+      "detail": "unauthenticated POST returned HTTP 403"
+    },
+    {
+      "name": "grafana_ro denied analyzer_config",
+      "pass": true,
+      "detail": "least-privilege role verified"
+    },
+    {
+      "name": "grafana_ro reads v_kpi_summary",
+      "pass": true,
+      "detail": "total_logs=252"
+    },
+    {
+      "name": "Zero live secrets in workflows/*.json",
+      "pass": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "Zero unredacted PII in Postgres",
+      "pass": true,
+      "detail": "leaks=0"
+    }
+  ]
+}

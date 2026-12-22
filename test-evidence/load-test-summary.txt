@@ -1,0 +1,13 @@
+=== Project 9: n8n Log Analyzer — Live Benchmark Summary ===
+Timestamp             : 2026-12-21 09:57:53 PHT
+Capture rate          : 240/240 (100.0%)
+Throughput            : 470.2 lines/sec (0.510 s for 240 lines)
+Batch HTTP latency    : p50=39.6 ms | p95=45.03 ms
+Postgres DB write     : p50=3.09 ms | p95=4.4 ms
+Format breakdown      : {'caddy': 15, 'json_app': 57, 'nginx': 120, 'stacktrace': 30, 'syslog': 15, 'unknown': 3}
+Grouping reduction    : 150 raw errors -> 6 fingerprints -> 6 incidents (96.0% noise reduction; 138 deduped; 6 escalated)
+AI summary (mock)     : 6/6 valid JSON (100.0%) | p50=8 ms | p95=9 ms
+PII redaction         : 45 redacted events | DB leaks=0 | Inbox leaks=0 | PASS=True
+Outage recovery (503) : during={gh:delivered, sl:pending, tg:pending} -> after={gh:delivered, sl:delivered, tg:delivered} | duplicates=0 | PASS=True
+File scanner checkpt  : run1=11 lines -> run2=0 lines | PASS=True
+Container RAM         : {"log-postgres": {"mem": "40.77MiB / 512MiB", "cpu": "0.11%"}, "log-mock-hub": {"mem": "17.1MiB / 128MiB", "cpu": "0.01%"}, "log-grafana": {"mem": "122MiB / 384MiB", "cpu": "0.37%"}, "n8n": {"mem": "428.6MiB / 15.63GiB", "cpu": "0.54%"}}

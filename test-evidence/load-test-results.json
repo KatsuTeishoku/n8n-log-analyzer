@@ -1,0 +1,98 @@
+{
+  "timestamp_pht": "2026-12-21 09:57:53 PHT",
+  "load_test": {
+    "lines_sent": 240,
+    "lines_captured": 240,
+    "capture_rate_pct": 100.0,
+    "total_ingest_sec": 0.51,
+    "throughput_lines_per_sec": 470.2,
+    "batch_http_latency_ms": {
+      "p50": 39.6,
+      "p95": 45.03,
+      "max": 73.97
+    },
+    "db_write_latency_ms": {
+      "p50": 3.09,
+      "p95": 4.4,
+      "max": 6.4
+    },
+    "format_breakdown": {
+      "caddy": 15,
+      "json_app": 57,
+      "nginx": 120,
+      "stacktrace": 30,
+      "syslog": 15,
+      "unknown": 3
+    }
+  },
+  "grouping": {
+    "raw_error_lines": 150,
+    "unique_fingerprints": 6,
+    "incidents_opened": 6,
+    "escalated_groups": 6,
+    "suppressed_duplicates": 138,
+    "noise_reduction_pct": 96.0
+  },
+  "ai_summarizer": {
+    "llm_mode": "mock",
+    "incidents_summarized": 6,
+    "json_valid_count": 6,
+    "json_validity_pct": 100.0,
+    "latency_ms": {
+      "p50": 8,
+      "p95": 9,
+      "avg": 8.33
+    },
+    "end_to_end_wall_ms": 5165.6
+  },
+  "pii_redaction": {
+    "redacted_events": 45,
+    "db_leaks": 0,
+    "mock_inbox_leaks": 0,
+    "pass": true
+  },
+  "outage_recovery": {
+    "probe_incident_id": 7,
+    "during_503": {
+      "github": "delivered",
+      "slack": "pending",
+      "telegram": "pending"
+    },
+    "after_watchdog": {
+      "github": "delivered",
+      "slack": "delivered",
+      "telegram": "delivered"
+    },
+    "channel_send_counts": {
+      "github": 1,
+      "slack": 1,
+      "telegram": 1
+    },
+    "duplicate_sends": 0,
+    "recovery_wall_ms": 1546.7,
+    "pass": true
+  },
+  "file_scanner": {
+    "first_scan_ingested": 11,
+    "second_scan_ingested": 0,
+    "pass": true
+  },
+  "container_stats": {
+    "log-postgres": {
+      "mem": "40.77MiB / 512MiB",
+      "cpu": "0.11%"
+    },
+    "log-mock-hub": {
+      "mem": "17.1MiB / 128MiB",
+      "cpu": "0.01%"
+    },
+    "log-grafana": {
+      "mem": "122MiB / 384MiB",
+      "cpu": "0.37%"
+    },
+    "n8n": {
+      "mem": "428.6MiB / 15.63GiB",
+      "cpu": "0.54%"
+    }
+  }
+}
