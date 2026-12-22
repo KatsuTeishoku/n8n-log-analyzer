@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: LogAnalyzerPG
+    uid: loganalyzer_pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: log-postgres:5432
+    user: grafana_ro
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${LOG_DB}
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
