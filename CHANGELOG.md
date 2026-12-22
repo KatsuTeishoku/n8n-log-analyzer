@@ -3,6 +3,9 @@
 All notable changes and defects discovered & fixed during live verification are documented in this file.
 
 ## [1.0.0] - 2026-12-21
+### Fixed (2026-12-23)
+- Redrew the architecture diagrams so text stays inside its boxes and connector lines no longer cut through them. The deck and PDF report use the corrected versions.
+
 ### Verified on Windows 11 (2026-12-23)
 - `verify.sh` passed 15/15 against the standalone stack (n8n 3.5.8, Docker Desktop, mock mode): `test-evidence/verify-windows-standalone-2026-12-23-0021.txt`.
 - `verify.ps1` was not run on this PC because PowerShell 7 is not installed.

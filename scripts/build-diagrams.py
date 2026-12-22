@@ -140,8 +140,8 @@ sys_svg = HEADER + '''
 <path class="line" d="M 760 220 L 810 220"/>
 <path class="line" d="M 590 290 L 590 360"/>
 <path class="line" d="M 980 290 L 980 360"/>
-<path class="dline" d="M 760 205 L 1200 205 L 1200 235 L 1245 235"/>
-<path class="dline" d="M 760 250 L 1192 250 L 1192 532 L 1245 532"/>
+<path class="dline" d="M 760 190 L 785 190 L 785 160 L 1200 160 L 1200 235 L 1245 235"/>
+<path class="dline" d="M 760 275 L 785 275 L 785 325 L 1200 325 L 1200 532 L 1245 532"/>
 ''' + FOOTER
 
 # 3. Windows 11 Architecture & Startup Diagram
