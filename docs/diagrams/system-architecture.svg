@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+  </marker>
+  <style>
+    .bg { fill: #ffffff; }
+    .title { font: 700 28px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .sub { font: 400 14px "DejaVu Sans", Arial, sans-serif; fill: #555555; }
+    .sec { font: 700 13px "DejaVu Sans", Arial, sans-serif; fill: #111111; letter-spacing: 0.06em; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-fill { fill: #f4f4f4; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+    .zone { fill: #fafafa; stroke: #999999; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+    .btitle { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .btitle-w { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #ffffff; }
+    .bsub { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #444444; }
+    .bsub-w { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #dddddd; }
+    .lbl { font: 600 11px "DejaVu Sans", Arial, sans-serif; fill: #333333; }
+    .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    .dline { stroke: #555555; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arr); }
+    .foot { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #666666; }
+  </style>
+</defs>
+<rect class="bg" width="1600" height="900"/>
+
+<text x="40" y="54" class="title">n8n Log Analyzer — System &amp; Security Architecture</text>
+<text x="40" y="78" class="sub">Localhost-only bindings, zero exposed Postgres ports, least-privilege grafana_ro views, and pluggable AI / alert providers</text>
+<line x1="40" y1="94" x2="1560" y2="94" stroke="#111111" stroke-width="2"/>
+
+<!-- Left: Producers -->
+<rect class="zone" x="40" y="120" width="310" height="700"/>
+<text x="58" y="146" class="sec">LOG PRODUCERS</text>
+<rect class="box" x="65" y="175" width="260" height="90"/>
+<text class="btitle" x="195.0" y="201" text-anchor="middle">Web / Reverse Proxies</text>
+<text class="bsub" x="195.0" y="221" text-anchor="middle">Nginx &amp; Caddy access/error logs</text>
+<text class="bsub" x="195.0" y="239" text-anchor="middle">HTTP 502 / 504 upstream faults</text><rect class="box" x="65" y="305" width="260" height="90"/>
+<text class="btitle" x="195.0" y="331" text-anchor="middle">Application Services</text>
+<text class="bsub" x="195.0" y="351" text-anchor="middle">Structured JSON app logs</text>
+<text class="bsub" x="195.0" y="369" text-anchor="middle">Billing, Auth, Orders APIs</text><rect class="box" x="65" y="435" width="260" height="90"/>
+<text class="btitle" x="195.0" y="461" text-anchor="middle">Background Workers</text>
+<text class="bsub" x="195.0" y="481" text-anchor="middle">Python &amp; Node.js stack traces</text>
+<text class="bsub" x="195.0" y="499" text-anchor="middle">Multi-line exceptions + PII</text><rect class="box-fill" x="65" y="565" width="260" height="90"/>
+<text class="btitle" x="195.0" y="591" text-anchor="middle">Mounted Server Log Files</text>
+<text class="bsub" x="195.0" y="611" text-anchor="middle">./sample-logs/*.log (ro)</text>
+<text class="bsub" x="195.0" y="629" text-anchor="middle">Incremental inode + byte offset</text><rect class="box" x="65" y="695" width="260" height="90"/>
+<text class="btitle" x="195.0" y="721" text-anchor="middle">Demo / Benchmark Clients</text>
+<text class="bsub" x="195.0" y="741" text-anchor="middle">verify.sh, verify.ps1, load-test.py</text>
+<text class="bsub" x="195.0" y="759" text-anchor="middle">Authenticated via X-Log-Key</text>
+
+<!-- Middle: Docker Bridge Network -->
+<rect class="zone" x="390" y="120" width="790" height="700"/>
+<text x="410" y="146" class="sec">DOCKER BRIDGE NETWORK: n8n-log-analyzer_net (INTERNAL)</text>
+<rect class="box-dark" x="420" y="175" width="340" height="115"/>
+<text class="btitle-w" x="590.0" y="201" text-anchor="middle">Self-Hosted n8n (6 Workflows)</text>
+<text class="bsub-w" x="590.0" y="221" text-anchor="middle">Project 1 n8n (https://localhost:8443)</text>
+<text class="bsub-w" x="590.0" y="239" text-anchor="middle">OR Standalone log-n8n (:5679)</text><rect class="box-fill" x="810" y="175" width="340" height="115"/>
+<text class="btitle" x="980.0" y="201" text-anchor="middle">log-postgres (PostgreSQL 16)</text>
+<text class="bsub" x="980.0" y="221" text-anchor="middle">NO host port exposed | 512 MiB cap</text>
+<text class="bsub" x="980.0" y="239" text-anchor="middle">log_events, error_groups, incidents, outbox</text><rect class="box" x="420" y="360" width="340" height="120"/>
+<text class="btitle" x="590.0" y="386" text-anchor="middle">log-mock-hub (Python 3.12)</text>
+<text class="bsub" x="590.0" y="406" text-anchor="middle">127.0.0.1:8099 | read_only rootfs</text>
+<text class="bsub" x="590.0" y="424" text-anchor="middle">Inbox UI + AI Mock + Fault Injection</text><rect class="box" x="810" y="360" width="340" height="120"/>
+<text class="btitle" x="980.0" y="386" text-anchor="middle">log-grafana (Grafana OSS 13)</text>
+<text class="bsub" x="980.0" y="406" text-anchor="middle">127.0.0.1:3001 | Monochrome Theme</text>
+<text class="bsub" x="980.0" y="424" text-anchor="middle">12-panel dashboard via grafana_ro</text><rect class="box-fill" x="420" y="540" width="730" height="110"/>
+<text class="btitle" x="785.0" y="566" text-anchor="middle">Security &amp; Secret Isolation Boundary</text>
+<text class="bsub" x="785.0" y="586" text-anchor="middle">N8N_BLOCK_ENV_ACCESS_IN_NODE=true | Runtime config in analyzer_config</text>
+<text class="bsub" x="785.0" y="604" text-anchor="middle">grafana_ro has SELECT ONLY on loganalyzer.v_* views (denied analyzer_config)</text><rect class="box" x="420" y="685" width="730" height="100"/>
+<text class="btitle" x="785.0" y="711" text-anchor="middle">PII Redaction &amp; Grouping Engine (Pre-Storage)</text>
+<text class="bsub" x="785.0" y="731" text-anchor="middle">Emails, Bearer JWTs, API keys, passwords, credit cards redacted before DB &amp; LLM</text>
+<text class="bsub" x="785.0" y="749" text-anchor="middle">Measured: 240/240 captured | 96.0% noise reduction | 0 PII leaks</text>
+
+<!-- Right: Optional Live Providers -->
+<rect class="zone" x="1220" y="120" width="340" height="700"/>
+<text x="1238" y="146" class="sec">OPTIONAL LIVE PROVIDERS</text>
+<rect class="box" x="1245" y="185" width="290" height="105"/>
+<text class="btitle" x="1390.0" y="211" text-anchor="middle">Local Ollama (Free)</text>
+<text class="bsub" x="1390.0" y="231" text-anchor="middle">LLM_MODE=ollama</text>
+<text class="bsub" x="1390.0" y="249" text-anchor="middle">host.docker.internal:11434</text><rect class="box" x="1245" y="325" width="290" height="105"/>
+<text class="btitle" x="1390.0" y="351" text-anchor="middle">Google Gemini API</text>
+<text class="bsub" x="1390.0" y="371" text-anchor="middle">LLM_MODE=gemini</text>
+<text class="bsub" x="1390.0" y="389" text-anchor="middle">Free-tier gemini-2.0-flash</text><rect class="box-fill" x="1245" y="485" width="290" height="95"/>
+<text class="btitle" x="1390.0" y="511" text-anchor="middle">GitHub Issues API</text>
+<text class="bsub" x="1390.0" y="531" text-anchor="middle">INCIDENT_MODE=live</text>
+<text class="bsub" x="1390.0" y="549" text-anchor="middle">Opens tracked issue per group</text><rect class="box-fill" x="1245" y="605" width="290" height="95"/>
+<text class="btitle" x="1390.0" y="631" text-anchor="middle">Slack Incoming Webhook</text>
+<text class="bsub" x="1390.0" y="651" text-anchor="middle">INCIDENT_MODE=live</text>
+<text class="bsub" x="1390.0" y="669" text-anchor="middle">Real-time AI summary alert</text><rect class="box-fill" x="1245" y="725" width="290" height="75"/>
+<text class="btitle" x="1390.0" y="751" text-anchor="middle">Telegram Bot API</text>
+<text class="bsub" x="1390.0" y="771" text-anchor="middle">INCIDENT_MODE=live</text>
+<text class="bsub" x="1390.0" y="789" text-anchor="middle">Mobile on-call alerts</text>
+
+<!-- Arrows -->
+<path class="line" d="M 325 220 L 420 220"/>
+<path class="line" d="M 325 350 L 370 350 L 370 245 L 420 245"/>
+<path class="line" d="M 325 480 L 378 480 L 378 265 L 420 265"/>
+<path class="line" d="M 325 610 L 385 610 L 385 420 L 420 420"/>
+<path class="line" d="M 760 220 L 810 220"/>
+<path class="line" d="M 590 290 L 590 360"/>
+<path class="line" d="M 980 290 L 980 360"/>
+<path class="dline" d="M 760 205 L 1200 205 L 1200 235 L 1245 235"/>
+<path class="dline" d="M 760 250 L 1192 250 L 1192 532 L 1245 532"/>
+
+<line x1="40" y1="858" x2="1560" y2="858" stroke="#d4d4d4" stroke-width="1"/>
+<text x="40" y="880" class="foot">Project 9: n8n Log Analyzer (v1.0.0) — Jhaycee Anthony P. Acain</text>
+<text x="1560" y="880" text-anchor="end" class="foot">100% Free &amp; Open Source | Self-Hosted Docker + Postgres 16 + Grafana OSS</text>
+</svg>

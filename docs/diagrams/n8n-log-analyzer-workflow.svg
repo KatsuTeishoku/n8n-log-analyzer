@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+  </marker>
+  <style>
+    .bg { fill: #ffffff; }
+    .title { font: 700 28px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .sub { font: 400 14px "DejaVu Sans", Arial, sans-serif; fill: #555555; }
+    .sec { font: 700 13px "DejaVu Sans", Arial, sans-serif; fill: #111111; letter-spacing: 0.06em; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-fill { fill: #f4f4f4; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+    .zone { fill: #fafafa; stroke: #999999; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+    .btitle { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .btitle-w { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #ffffff; }
+    .bsub { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #444444; }
+    .bsub-w { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #dddddd; }
+    .lbl { font: 600 11px "DejaVu Sans", Arial, sans-serif; fill: #333333; }
+    .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    .dline { stroke: #555555; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arr); }
+    .foot { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #666666; }
+  </style>
+</defs>
+<rect class="bg" width="1600" height="900"/>
+
+<text x="40" y="54" class="title">n8n Log Analyzer — Six-Workflow Pipeline Diagram</text>
+<text x="40" y="78" class="sub">Real-time webhook ingestion, PII redaction, SHA-256 fingerprinting, AI root-cause summarization, and zero-duplicate outbox delivery</text>
+<line x1="40" y1="94" x2="1560" y2="94" stroke="#111111" stroke-width="2"/>
+
+<!-- Lane 1: LA-01 Ingest -->
+<rect class="zone" x="40" y="114" width="1520" height="118"/>
+<text x="56" y="136" class="sec">LA - 01: LOG INGEST &amp; PARSE (REAL-TIME WEBHOOK)</text>
+<rect class="box-dark" x="60" y="148" width="250" height="70"/>
+<text class="btitle-w" x="185.0" y="174" text-anchor="middle">POST /webhook/log-ingest</text>
+<text class="bsub-w" x="185.0" y="194" text-anchor="middle">HeaderAuth: X-Log-Key</text>
+<text class="bsub-w" x="185.0" y="212" text-anchor="middle">403 if missing/invalid</text><rect class="box" x="370" y="148" width="340" height="70"/>
+<text class="btitle" x="540.0" y="174" text-anchor="middle">Parse, Redact PII &amp; Fingerprint</text>
+<text class="bsub" x="540.0" y="194" text-anchor="middle">Nginx / Caddy / JSON / Stacktrace / Syslog</text>
+<text class="bsub" x="540.0" y="212" text-anchor="middle">SHA-256 normalized fingerprint</text><rect class="box-fill" x="770" y="148" width="350" height="70"/>
+<text class="btitle" x="945.0" y="174" text-anchor="middle">Postgres: ingest_batch_b64()</text>
+<text class="bsub" x="945.0" y="194" text-anchor="middle">Atomic batch insert + error_groups upsert</text>
+<text class="bsub" x="945.0" y="212" text-anchor="middle">Dedupe window / Burst cap / Escalation</text><rect class="box" x="1180" y="148" width="350" height="70"/>
+<text class="btitle" x="1355.0" y="174" text-anchor="middle">HTTP 200 JSON Summary</text>
+<text class="bsub" x="1355.0" y="194" text-anchor="middle">ingested, errors, opened, deduped,</text>
+<text class="bsub" x="1355.0" y="212" text-anchor="middle">redacted_events, db_ms</text>
+<path class="line" d="M 310 183 L 370 183"/>
+<path class="line" d="M 710 183 L 770 183"/>
+<path class="line" d="M 1120 183 L 1180 183"/>
+
+<!-- Lane 2: LA-02 AI Summarizer -->
+<rect class="zone" x="40" y="248" width="1520" height="156"/>
+<text x="56" y="270" class="sec">LA - 02: INCIDENT AI SUMMARIZER &amp; PER-CHANNEL ROUTER (EVERY 5 S OR WEBHOOK)</text>
+<rect class="box-dark" x="60" y="286" width="220" height="76"/>
+<text class="btitle-w" x="170.0" y="312" text-anchor="middle">Trigger: Every 5 s</text>
+<text class="bsub-w" x="170.0" y="332" text-anchor="middle">or POST /log-summarize</text>
+<text class="bsub-w" x="170.0" y="350" text-anchor="middle">Auth: X-Log-Key</text><rect class="box-fill" x="320" y="286" width="240" height="76"/>
+<text class="btitle" x="440.0" y="312" text-anchor="middle">claim_pending_groups()</text>
+<text class="bsub" x="440.0" y="332" text-anchor="middle">Reads needs_summary=true</text>
+<text class="bsub" x="440.0" y="350" text-anchor="middle">+ redacted sample lines</text><rect class="box" x="600" y="286" width="280" height="76"/>
+<text class="btitle" x="740.0" y="312" text-anchor="middle">AI Summarize &amp; Validate</text>
+<text class="bsub" x="740.0" y="332" text-anchor="middle">mock | Ollama | Gemini</text>
+<text class="bsub" x="740.0" y="350" text-anchor="middle">Strict JSON + safe fallback</text><rect class="box-fill" x="920" y="286" width="260" height="76"/>
+<text class="btitle" x="1050.0" y="312" text-anchor="middle">record_incident_b64()</text>
+<text class="bsub" x="1050.0" y="332" text-anchor="middle">Upserts incidents table</text>
+<text class="bsub" x="1050.0" y="350" text-anchor="middle">Enqueues 3 outbox rows</text><rect class="box" x="1220" y="286" width="310" height="76"/>
+<text class="btitle" x="1375.0" y="312" text-anchor="middle">Deliver Per-Channel</text>
+<text class="bsub" x="1375.0" y="332" text-anchor="middle">GitHub / Slack / Telegram</text>
+<text class="bsub" x="1375.0" y="350" text-anchor="middle">Independent retries (0 dupes)</text>
+<path class="line" d="M 280 324 L 320 324"/>
+<path class="line" d="M 560 324 L 600 324"/>
+<path class="line" d="M 880 324 L 920 324"/>
+<path class="line" d="M 1180 324 L 1220 324"/>
+<text x="740" y="388" text-anchor="middle" class="lbl">mark_outbox_b64() writes delivered_at &amp; GH-# ref, or schedules exponential backoff retry on HTTP 5xx</text>
+
+<!-- Lane 3: LA-03 File Scanner & LA-04 Watchdog -->
+<rect class="zone" x="40" y="422" width="745" height="190"/>
+<text x="56" y="444" class="sec">LA - 03: FILE BATCH LOG SCANNER (EVERY 60 S)</text>
+<rect class="box-dark" x="60" y="462" width="200" height="72"/>
+<text class="btitle-w" x="160.0" y="493.0" text-anchor="middle">Schedule 60 s</text>
+<text class="bsub-w" x="160.0" y="513.0" text-anchor="middle">or /log-scan-files</text><rect class="box" x="295" y="462" width="220" height="72"/>
+<text class="btitle" x="405.0" y="488" text-anchor="middle">Read /logs/*.log</text>
+<text class="bsub" x="405.0" y="508" text-anchor="middle">Checks inode + byte_offset</text>
+<text class="bsub" x="405.0" y="526" text-anchor="middle">Zero duplicate re-reads</text><rect class="box-fill" x="550" y="462" width="215" height="72"/>
+<text class="btitle" x="657.5" y="488" text-anchor="middle">Ingest + Checkpoint</text>
+<text class="bsub" x="657.5" y="508" text-anchor="middle">ingest_batch_b64()</text>
+<text class="bsub" x="657.5" y="526" text-anchor="middle">upsert_checkpoint_b64()</text>
+<path class="line" d="M 260 498 L 295 498"/>
+<path class="line" d="M 515 498 L 550 498"/>
+<text x="412" y="575" text-anchor="middle" class="bsub">Handles log rotation automatically when inode changes or file truncates</text>
+
+<rect class="zone" x="815" y="422" width="745" height="190"/>
+<text x="831" y="444" class="sec">LA - 04: INCIDENT OUTBOX WATCHDOG (EVERY 15 S)</text>
+<rect class="box-dark" x="835" y="462" width="195" height="72"/>
+<text class="btitle-w" x="932.5" y="493.0" text-anchor="middle">Schedule 15 s</text>
+<text class="bsub-w" x="932.5" y="513.0" text-anchor="middle">or /log-watchdog</text><rect class="box-fill" x="1065" y="462" width="220" height="72"/>
+<text class="btitle" x="1175.0" y="488" text-anchor="middle">claim_due_outbox()</text>
+<text class="bsub" x="1175.0" y="508" text-anchor="middle">status='pending' &amp; due</text>
+<text class="bsub" x="1175.0" y="526" text-anchor="middle">+ releases burst-cap</text><rect class="box" x="1320" y="462" width="220" height="72"/>
+<text class="btitle" x="1430.0" y="488" text-anchor="middle">Retry &amp; Mark Result</text>
+<text class="bsub" x="1430.0" y="508" text-anchor="middle">Up to 40 tries / 1 hr</text>
+<text class="bsub" x="1430.0" y="526" text-anchor="middle">UNIQUE(incident,channel)</text>
+<path class="line" d="M 1030 498 L 1065 498"/>
+<path class="line" d="M 1285 498 L 1320 498"/>
+<text x="1187" y="575" text-anchor="middle" class="bsub">Proven under HTTP 503 outage: failed channels recover with 0 duplicates</text>
+
+<!-- Lane 4: LA-05 Digest & LA-06 Demo Storm -->
+<rect class="zone" x="40" y="630" width="745" height="196"/>
+<text x="56" y="652" class="sec">LA - 05: DAILY LOG DIGEST (08:00 PHT)</text>
+<rect class="box-dark" x="60" y="676" width="200" height="72"/>
+<text class="btitle-w" x="160.0" y="707.0" text-anchor="middle">Daily 08:00 PHT</text>
+<text class="bsub-w" x="160.0" y="727.0" text-anchor="middle">or /log-digest</text><rect class="box-fill" x="295" y="676" width="220" height="72"/>
+<text class="btitle" x="405.0" y="702" text-anchor="middle">build_daily_digest()</text>
+<text class="bsub" x="405.0" y="722" text-anchor="middle">24h logs, errors, groups,</text>
+<text class="bsub" x="405.0" y="740" text-anchor="middle">open incidents, top 5</text><rect class="box" x="550" y="676" width="215" height="72"/>
+<text class="btitle" x="657.5" y="702" text-anchor="middle">Notify Channels</text>
+<text class="bsub" x="657.5" y="722" text-anchor="middle">Posts summary to</text>
+<text class="bsub" x="657.5" y="740" text-anchor="middle">Slack + Telegram</text>
+<path class="line" d="M 260 712 L 295 712"/>
+<path class="line" d="M 515 712 L 550 712"/>
+
+<rect class="zone" x="815" y="630" width="745" height="196"/>
+<text x="831" y="652" class="sec">LA - 06: DEMO LOG STORM INJECTOR (PORTFOLIO DEMO)</text>
+<rect class="box-dark" x="835" y="676" width="205" height="72"/>
+<text class="btitle-w" x="937.5" y="702" text-anchor="middle">POST /log-demo-storm</text>
+<text class="bsub-w" x="937.5" y="722" text-anchor="middle">HeaderAuth: X-Log-Key</text>
+<text class="bsub-w" x="937.5" y="740" text-anchor="middle">Default: 24 mixed lines</text><rect class="box" x="1075" y="676" width="215" height="72"/>
+<text class="btitle" x="1182.5" y="702" text-anchor="middle">Fetch Synthetic Logs</text>
+<text class="bsub" x="1182.5" y="722" text-anchor="middle">GET mock-hub/generate</text>
+<text class="bsub" x="1182.5" y="740" text-anchor="middle">Nginx + JSON + Traces</text><rect class="box-fill" x="1325" y="676" width="215" height="72"/>
+<text class="btitle" x="1432.5" y="702" text-anchor="middle">Parse &amp; Ingest Batch</text>
+<text class="bsub" x="1432.5" y="722" text-anchor="middle">Feeds log_events &amp;</text>
+<text class="bsub" x="1432.5" y="740" text-anchor="middle">triggers LA-02 AI</text>
+<path class="line" d="M 1040 712 L 1075 712"/>
+<path class="line" d="M 1290 712 L 1325 712"/>
+
+<line x1="40" y1="858" x2="1560" y2="858" stroke="#d4d4d4" stroke-width="1"/>
+<text x="40" y="880" class="foot">Project 9: n8n Log Analyzer (v1.0.0) — Jhaycee Anthony P. Acain</text>
+<text x="1560" y="880" text-anchor="end" class="foot">100% Free &amp; Open Source | Self-Hosted Docker + Postgres 16 + Grafana OSS</text>
+</svg>

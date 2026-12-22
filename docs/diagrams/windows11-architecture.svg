@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+  </marker>
+  <style>
+    .bg { fill: #ffffff; }
+    .title { font: 700 28px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .sub { font: 400 14px "DejaVu Sans", Arial, sans-serif; fill: #555555; }
+    .sec { font: 700 13px "DejaVu Sans", Arial, sans-serif; fill: #111111; letter-spacing: 0.06em; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-fill { fill: #f4f4f4; stroke: #111111; stroke-width: 2; rx: 6; }
+    .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+    .zone { fill: #fafafa; stroke: #999999; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+    .btitle { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #111111; }
+    .btitle-w { font: 700 14px "DejaVu Sans", Arial, sans-serif; fill: #ffffff; }
+    .bsub { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #444444; }
+    .bsub-w { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #dddddd; }
+    .lbl { font: 600 11px "DejaVu Sans", Arial, sans-serif; fill: #333333; }
+    .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    .dline { stroke: #555555; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arr); }
+    .foot { font: 400 12px "DejaVu Sans", Arial, sans-serif; fill: #666666; }
+  </style>
+</defs>
+<rect class="bg" width="1600" height="900"/>
+
+<text x="40" y="54" class="title">Windows 11 + Docker Desktop + Self-Hosted n8n Deployment</text>
+<text x="40" y="78" class="sub">Two replication modes on Windows 11: attach to Project 1 n8n (default) or run completely standalone (--profile standalone)</text>
+<line x1="40" y1="94" x2="1560" y2="94" stroke="#111111" stroke-width="2"/>
+
+<!-- Top: Prerequisites -->
+<rect class="zone" x="40" y="116" width="1520" height="128"/>
+<text x="58" y="140" class="sec">STEP 0: WINDOWS 11 PREREQUISITES (ALL FREE)</text>
+<rect class="box" x="60" y="156" width="330" height="72"/>
+<text class="btitle" x="225.0" y="182" text-anchor="middle">Windows 11 + WSL2</text>
+<text class="bsub" x="225.0" y="202" text-anchor="middle">64-bit, virtualization enabled</text>
+<text class="bsub" x="225.0" y="220" text-anchor="middle">wsl --install</text><rect class="box" x="430" y="156" width="330" height="72"/>
+<text class="btitle" x="595.0" y="182" text-anchor="middle">Docker Desktop</text>
+<text class="bsub" x="595.0" y="202" text-anchor="middle">WSL2 backend running</text>
+<text class="bsub" x="595.0" y="220" text-anchor="middle">Compose v2 included</text><rect class="box" x="800" y="156" width="330" height="72"/>
+<text class="btitle" x="965.0" y="182" text-anchor="middle">PowerShell 7 (pwsh) + Git</text>
+<text class="bsub" x="965.0" y="202" text-anchor="middle">winget install Microsoft.PowerShell</text>
+<text class="bsub" x="965.0" y="220" text-anchor="middle">winget install Git.Git</text><rect class="box-fill" x="1170" y="156" width="370" height="72"/>
+<text class="btitle" x="1355.0" y="182" text-anchor="middle">Optional: Ollama (Local AI)</text>
+<text class="bsub" x="1355.0" y="202" text-anchor="middle">winget install Ollama.Ollama</text>
+<text class="bsub" x="1355.0" y="220" text-anchor="middle">ollama pull llama3.2:3b</text>
+
+<!-- Middle: Two Modes -->
+<rect class="zone" x="40" y="266" width="740" height="295"/>
+<text x="58" y="290" class="sec">MODE A: ATTACH TO PROJECT 1 n8n (DEFAULT)</text>
+<rect class="box" x="65" y="310" width="690" height="66"/>
+<text class="btitle" x="410.0" y="338.0" text-anchor="middle">1. ./scripts/windows/setup.ps1</text>
+<text class="bsub" x="410.0" y="358.0" text-anchor="middle">Generates .env targeting N8N_CONTAINER=n8n (https://localhost:8443)</text><rect class="box-fill" x="65" y="392" width="690" height="66"/>
+<text class="btitle" x="410.0" y="420.0" text-anchor="middle">2. ./scripts/windows/start.ps1</text>
+<text class="bsub" x="410.0" y="440.0" text-anchor="middle">Starts log-postgres + log-mock-hub (:8099) + log-grafana (:3001)</text><rect class="box-dark" x="65" y="474" width="690" height="66"/>
+<text class="btitle-w" x="410.0" y="502.0" text-anchor="middle">3. ./scripts/windows/import-workflows.ps1</text>
+<text class="bsub-w" x="410.0" y="522.0" text-anchor="middle">Joins Project 1 n8n to n8n-log-analyzer_net &amp; publishes LA-01..LA-06</text>
+
+<rect class="zone" x="820" y="266" width="740" height="295"/>
+<text x="838" y="290" class="sec">MODE B: STANDALONE (NO PROJECT 1 NEEDED)</text>
+<rect class="box" x="845" y="310" width="690" height="66"/>
+<text class="btitle" x="1190.0" y="338.0" text-anchor="middle">1. ./scripts/windows/setup.ps1 -Standalone</text>
+<text class="bsub" x="1190.0" y="358.0" text-anchor="middle">Generates .env targeting N8N_CONTAINER=log-n8n (http://127.0.0.1:5679)</text><rect class="box-fill" x="845" y="392" width="690" height="66"/>
+<text class="btitle" x="1190.0" y="420.0" text-anchor="middle">2. ./scripts/windows/start.ps1 -Standalone</text>
+<text class="bsub" x="1190.0" y="440.0" text-anchor="middle">Starts log-postgres + log-mock-hub + log-grafana + log-n8n (:5679)</text><rect class="box-dark" x="845" y="474" width="690" height="66"/>
+<text class="btitle-w" x="1190.0" y="502.0" text-anchor="middle">3. ./scripts/windows/import-workflows.ps1</text>
+<text class="bsub-w" x="1190.0" y="522.0" text-anchor="middle">Imports credentials + 6 workflows into log-n8n &amp; syncs analyzer_config</text>
+
+<!-- Bottom: Verify & Inspect -->
+<rect class="zone" x="40" y="584" width="1520" height="245"/>
+<text x="58" y="608" class="sec">STEP 4: VERIFY, DEMO &amp; VIEW DASHBOARDS (IDENTICAL IN BOTH MODES)</text>
+<rect class="box" x="65" y="632" width="340" height="84"/>
+<text class="btitle" x="235.0" y="658" text-anchor="middle">./scripts/windows/verify.ps1</text>
+<text class="bsub" x="235.0" y="678" text-anchor="middle">11 live checks: containers, 403 auth,</text>
+<text class="bsub" x="235.0" y="696" text-anchor="middle">PII redaction, incidents, outbox</text><rect class="box" x="445" y="632" width="340" height="84"/>
+<text class="btitle" x="615.0" y="658" text-anchor="middle">./scripts/windows/send-sample-logs.ps1</text>
+<text class="bsub" x="615.0" y="678" text-anchor="middle">Sends Nginx 502, JSON DB error,</text>
+<text class="bsub" x="615.0" y="696" text-anchor="middle">and Python stacktrace + triggers AI</text><rect class="box-fill" x="825" y="632" width="340" height="84"/>
+<text class="btitle" x="995.0" y="658" text-anchor="middle">./scripts/windows/open-dashboard.ps1</text>
+<text class="bsub" x="995.0" y="678" text-anchor="middle">Opens Grafana (127.0.0.1:3001)</text>
+<text class="bsub" x="995.0" y="696" text-anchor="middle">and Incident Inbox (127.0.0.1:8099)</text><rect class="box" x="1205" y="632" width="335" height="84"/>
+<text class="btitle" x="1372.5" y="658" text-anchor="middle">./scripts/windows/stop.ps1</text>
+<text class="bsub" x="1372.5" y="678" text-anchor="middle">Clean shutdown of all services</text>
+<text class="bsub" x="1372.5" y="696" text-anchor="middle">Optional -RemoveVolumes reset</text>
+<path class="line" d="M 405 674 L 445 674"/>
+<path class="line" d="M 785 674 L 825 674"/>
+<path class="line" d="M 1165 674 L 1205 674"/>
+<text x="800" y="768" text-anchor="middle" class="lbl">All 8 Windows 11 PowerShell scripts verified with PSScriptAnalyzer (0 findings) and live pwsh 7.5.0 execution (11/11 PASS)</text>
+<text x="800" y="794" text-anchor="middle" class="bsub">Non-conflicting localhost ports: Grafana 3001 | Mock Hub 8099 | Standalone n8n 5679 | Project 1 n8n 8443</text>
+
+<line x1="40" y1="858" x2="1560" y2="858" stroke="#d4d4d4" stroke-width="1"/>
+<text x="40" y="880" class="foot">Project 9: n8n Log Analyzer (v1.0.0) — Jhaycee Anthony P. Acain</text>
+<text x="1560" y="880" text-anchor="end" class="foot">100% Free &amp; Open Source | Self-Hosted Docker + Postgres 16 + Grafana OSS</text>
+</svg>
