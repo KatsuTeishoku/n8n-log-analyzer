@@ -132,14 +132,14 @@ cd n8n-log-analyzer
 .\scripts\windows\setup.ps1              # Generates .env with random secrets
 .\scripts\windows\start.ps1              # Starts log-postgres, log-mock-hub (:8099), log-grafana (:3001)
 .\scripts\windows\import-workflows.ps1   # Connects Project 1 n8n to network, imports &amp; publishes LA-01..LA-06
-.\scripts\windows\verify.ps1             # Runs 11 live checks (auth, PII, AI incidents, outbox)
+.\scripts\windows\\verify.ps1             # Runs 11 live checks (auth, PII, AI incidents, outbox)
 .\scripts\windows\open-dashboard.ps1     # Opens Grafana (:3001) and Incident Inbox (:8099)</pre>
 
 <h2>Mode B: Standalone on Windows 11 (No Project 1 Needed)</h2>
 <pre>.\scripts\windows\setup.ps1 -Standalone  # Targets log-n8n on http://127.0.0.1:5679
 .\scripts\windows\start.ps1 -Standalone  # Starts all 4 containers including log-n8n
 .\scripts\windows\import-workflows.ps1   # Imports credentials + 6 workflows into log-n8n
-.\scripts\windows\verify.ps1             # Verifies full pipeline end-to-end</pre>
+.\scripts\windows\\verify.ps1             # Verifies full pipeline end-to-end</pre>
 
 <h2>How Each Workflow Works</h2>
 <ul>
